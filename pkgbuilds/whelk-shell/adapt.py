@@ -91,5 +91,18 @@ fi
 run_shell() {
 """))
 
+# These rewrite the user's own editor settings, note vaults and browser policy,
+# which other desktops see too. Off unless asked for: omarchy-toggle theme-vscode
+path = root / "bin/omarchy-theme-set"; text = path.read_text()
+head, start, rest = text.partition("other_theme_commands=(\n"); body, end, tail = rest.partition("\n)\n")
+apps = ["vscode", "obsidian", "browser"]
+for app in apps:
+    if body.count(f"  omarchy-theme-set-{app}\n") + body.endswith(f"  omarchy-theme-set-{app}") != 1: sys.exit(f"omarchy-theme-set: {app} moved")
+    body = body.replace(f"  omarchy-theme-set-{app}\n", "")
+path.write_text(head + start + body + end + f"""for app in {' '.join(apps)}; do
+  if omarchy-toggle-enabled "theme-$app"; then other_theme_commands+=("omarchy-theme-set-$app"); fi
+done
+""" + tail)
+
 # The boot splash colors belong to Omarchy's login screen.
 (root / "bin/omarchy-theme-set-splash").write_text("#!/bin/bash\n\n# omarchy:hidden=true\n\n# whelk: no boot splash to color.\nexit 0\n")

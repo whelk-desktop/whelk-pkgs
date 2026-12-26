@@ -37,6 +37,9 @@ you left them.
 - Themes change GTK settings that GNOME and others share, so Whelk saves them
   when it starts and puts them back when you log out. Recolored app icons are
   visible only inside Whelk.
+- Themes leave VS Code, Obsidian and browser settings alone. To color them too,
+  run `omarchy-toggle theme-vscode`, `theme-obsidian` or `theme-browser`, then set
+  the theme again.
 - Commands that write user configs run only when you ask, and `whelk refresh
   config` backs up the old file first.
 
