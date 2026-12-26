@@ -31,6 +31,8 @@ Packages:
 - Do not change or replace anything another desktop or the system relies on. A
   user must be able to switch shells and find everything as they left it. Adding
   a file that only Whelk uses is fine, even in `/etc`.
+- `keep-settings` saves the shared GTK settings at login and restores them when
+  Hyprland exits. If a new upstream theme command writes a shared setting, add it.
 - Prefer standard Arch tools to Omarchy's own apps. `omarchy-update` is just
   `sudo pacman -Syu`.
 - Block commands that take over the system in `blocked.txt`; check new upstream

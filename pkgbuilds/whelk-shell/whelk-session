@@ -8,16 +8,18 @@
 
 export OMARCHY_PATH="${OMARCHY_PATH:-/usr/share/omarchy}"
 
+# Give other desktops their GTK settings back after logout.
+if /usr/lib/whelk/keep-settings save; then
+  systemd-run --user --quiet --collect --unit="whelk-keep-settings-$$" \
+    --setenv=HYPRLAND_INSTANCE_SIGNATURE="${HYPRLAND_INSTANCE_SIGNATURE:-}" \
+    /usr/lib/whelk/keep-settings restore-at-exit || true
+fi
+
 # The first login has no theme, which leaves the desktop black. Headless mode
 # picks one without touching the configs of other apps.
 if [[ ! -s $HOME/.local/state/omarchy/current/theme.name ]]; then
   OMARCHY_THEME_HEADLESS=1 omarchy-theme-set tokyo-night || true
 fi
-
-# The shell draws with the system's monospace font, which can be anything. Prefer
-# the one it is designed for, in the shell alone, unless the user has set fonts.
-if [[ -z ${FONTCONFIG_FILE:-} && ! -e ${XDG_CONFIG_HOME:-$HOME/.config}/fontconfig ]]; then
-  export FONTCONFIG_FILE="$OMARCHY_PATH/default/fonts/whelk-fonts.conf"
-fi
+omarchy-theme-set-gnome || true
 
 exec omarchy-launch-shell "$@"

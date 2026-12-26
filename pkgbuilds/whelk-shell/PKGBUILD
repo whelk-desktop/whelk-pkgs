@@ -57,6 +57,7 @@ depends=(
   'inotify-tools' # plugin hot-reload watcher (inotifywait)
   'pacman-contrib' # checkupdates for the update-availability plugin
   'fakeroot' # used by checkupdates
+  'dconf' # saves and restores the GTK settings that themes change
   'ttf-jetbrains-mono-nerd'
   'uwsm' # uwsm-app starts almost everything the menu and bar launch
   'xdg-terminal-exec' # terminal launcher used by the menu and keybindings
@@ -96,6 +97,7 @@ _osakaurl="https://raw.githubusercontent.com/omacom/omarchy-osaka-jade-theme/${_
 source=('adapt.py'
         'blocked.txt'
         'fonts.conf'
+        'keep-settings'
         'unavailable'
         'omarchy-capture-screenshot'
         'omarchy-dns'
@@ -116,9 +118,10 @@ source=('adapt.py'
         "osaka-jade--vscode.json::${_osakaurl}/vscode.json"
         "osaka-jade--preview.png::${_osakaurl}/preview.png"
         "osaka-jade--LICENSE::${_osakaurl}/LICENSE")
-sha256sums=('8b801f857b14d83d1ce90d33a9edafbca9591c9890df565b253ac68369a2555e'
+sha256sums=('2b3f3643168c69b1e9fc2861e147313e21cc2aa7ade46a87e4934972f704a51f'
             'e0b441fb20d674522191bd6626ca0847e771c88d312eb209471dc043f58fc216'
             '9595d378965c6c8b4c7d744a2281a3454a7f3c51d25b98e4d6ab073ab2a9525a'
+            'e00c699d41252a947d5c057c3bbebb50638a0c89563f963b8cebed521dc5469c'
             '60a0a3ddceffa6fec36e22ff53b4a898fcce2a2a162503b17d715f0f14bb3ca0'
             '1ee830ee9a4ccbee995660a72f313880cf3a3c5c5f936d8ca6b68f6cfbffa8a4'
             'b2e7d6341cb8d2c9d9a90839378cdf9318c71e2ad80937686a6a5a1d1d041925'
@@ -127,7 +130,7 @@ sha256sums=('8b801f857b14d83d1ce90d33a9edafbca9591c9890df565b253ac68369a2555e'
             '4eeebb258427892348ff336ee6e9c3d737ae547b10de2a5fc32ba8bb83012f7c'
             '1b14901905ca97bde0f3ffd36286c9f3ec51a9f7064948a47523efee274fcdc9'
             '209eb7a34fa315a53041ad48391b60fe0513b971bfebe566424aa6b19f3c964b'
-            'dd660f9e138407a7bec33883dbd2103a968bb863c9769b5e4fdb69a1e0b78b52'
+            '3011d9daeafd5f096eb196ef20d56932c771bd48df14bf9367d4b9fd65c2f69a'
             '1f975a397a7d37c330dd3e44e5f7e41169a08234726ab95e1b5a7d4186daf6c7'
             '2cd335a597123adb6070824a46ef9665b4f8b272546cd10c2d4f7a95668fd6f4'
             'f280ad27c797869e8a4a91b9dfdaf00fd556b9ef8fcacee69b202e46094bf340'
@@ -228,6 +231,7 @@ LUA
     install -m755 "$srcdir/unavailable" "$pkgdir/usr/bin/omarchy-$command"
   done < "$srcdir/blocked.txt"
 
+  install -Dm755 "$srcdir/keep-settings" "$pkgdir/usr/lib/whelk/keep-settings"
   install -Dm644 "$srcdir/fonts.conf" "$pkgdir/usr/share/omarchy/default/fonts/whelk-fonts.conf"
 
   # Without this file the lock screen refuses to lock.

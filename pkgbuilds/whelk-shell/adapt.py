@@ -64,5 +64,32 @@ edit("bin/omarchy-clipboard-open", ('exec omasnap --notify "$path"', 'exec satty
 # Record into ~/Videos even if nothing has created it yet.
 edit("bin/omarchy-capture-screenrecording", ('if [[ ! -d $OUTPUT_DIR ]]; then\n', 'mkdir -p "$OUTPUT_DIR"\nif [[ ! -d $OUTPUT_DIR ]]; then\n'))
 
+# Recolored app icons stay in Whelk's own data directory, not in ~/.local/share
+# where every desktop would pick them up.
+edit("bin/omarchy-theme-set-icons", (
+    'LINKS="${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/scalable/apps"', 'LINKS="$CURRENT/share/icons/hicolor/scalable/apps"'))
+env = root / "default/uwsm/env.d/10-omarchy"
+env.write_text(env.read_text().rstrip("\n") + """
+
+# whelk: icons in the theme's colors, for this session only
+export XDG_DATA_DIRS="$HOME/.local/state/omarchy/current/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+""")
+
+# Every start and restart of the shell goes through this script.
+edit("bin/omarchy-launch-shell", ("run_shell() {\n", r"""# Icons in the theme's colors, for this session only. uwsm sessions have this set.
+data=$HOME/.local/state/omarchy/current/share
+if [[ :${XDG_DATA_DIRS:-}: != *:$data:* ]]; then
+  export XDG_DATA_DIRS="$data:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+fi
+
+# The shell draws with the system's monospace font, which can be anything. Prefer
+# the one it is designed for, in the shell alone, unless the user has set fonts.
+if [[ -z ${FONTCONFIG_FILE:-} && ! -e ${XDG_CONFIG_HOME:-$HOME/.config}/fontconfig ]]; then
+  export FONTCONFIG_FILE="$OMARCHY_PATH/default/fonts/whelk-fonts.conf"
+fi
+
+run_shell() {
+"""))
+
 # The boot splash colors belong to Omarchy's login screen.
 (root / "bin/omarchy-theme-set-splash").write_text("#!/bin/bash\n\n# omarchy:hidden=true\n\n# whelk: no boot splash to color.\nexit 0\n")
