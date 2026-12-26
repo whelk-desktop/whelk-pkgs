@@ -144,4 +144,4 @@ config chain.
 ## Git
 
 Atomic, succinct commits. Branch `master`. Origin is
-`github.com/whelk-desktop/whelk-pkgs` (private at first).
+`github.com/whelk-desktop/whelk-pkgs`.
