@@ -1,0 +1,134 @@
+# AGENTS.md
+
+If `LOCAL_TESTING.md` exists in the repository root, read it before testing. It
+describes the local test setup, such as a VM. It is optional and gitignored:
+keep usernames, addresses, key paths and VM details there, never in tracked files.
+
+Guidance for anyone (human or agent) working on whelk packaging.
+
+## What this repo is
+
+`whelk-pkgs` packages the Omarchy shell and plugin system from upstream
+`omacom/omarchy` (MIT) for a stock Arch Linux + Hyprland desktop, without the
+Omarchy operating system. The shell tree is installed at the same
+`/usr/share/omarchy` path upstream uses so the QML and `omarchy-*` commands run
+unmodified.
+
+Packages:
+
+- `whelk-shell` — shell/, bin/, default/, themes/, icons/, config/,
+  install/, version; `whelk-session` wrapper; additive files under
+  `/usr/share` (icon font, terminal list, uwsm env).
+- `whelk-backgrounds` — at least two wallpapers per theme, each with a known
+  source (`CREDITS.md`). `draw.py` draws most of them from the theme's
+  `colors.toml`; `themes.txt` sets the shell scene and pattern for each theme.
+- `whelk-themes-backgrounds`, `-intros`, `-loops` — theme media from the
+  matching upstream repos (`omacom/omarchy-themes-*`), installed into
+  `/usr/share/omarchy/themes/<theme>/backgrounds/`.
+
+## Hard constraints
+
+- Keep `/usr/share/omarchy` and `/usr/bin/omarchy-*` as the install layout.
+  Do not rename upstream paths or `omarchy-*` commands.
+- Nothing goes into `/etc`. No drop-ins (`/etc/*.d/*.conf`), no overrides of
+  files other packages own, no `/etc/skel` seeding.
+- No `migrations/`, no libalpm hooks, no polkit actions, no systemd units, no
+  boot stack, no keyring, no `omarchy-settings` equivalent.
+- Never rewrite user config files automatically. Commands that do
+  (`omarchy-refresh-config`, `omarchy-theme-set-<app>`, `omarchy-install-*`)
+  run only when invoked explicitly.
+- Install upstream's MIT `LICENSE` in every package; the MIT copyright notice
+  must be preserved.
+- Treat the Omarchy name and logos as trademarks, separate from the MIT code
+  license. Upstream's `LICENSE` has no exception for the logo files, but
+  <https://omarchy.org/brand/> says "Omarchy is a pending trademark. All rights
+  reserved." and gives foundation@omarchy.org as the contact. It publishes no
+  rules for repackagers (checked 2026-12-26).
+  - Do not present whelk as official, or use Omarchy logos as its own
+    branding. Use the name only to say what the software is.
+  - Do not add more Omarchy logo files without permission from the foundation.
+
+## Versioning
+
+Track upstream Omarchy releases, not the `quattro` tip:
+
+- `_tag`, `_commit`, `pkgver` (`"${_tag#v}"`) and the source `sha256sums` move
+  together when upstream tags a release.
+- Resolve an annotated tag with `git rev-parse 'v4.6.3^{commit}'`.
+- Source is the GitHub archive tarball for `_commit`
+  (`https://github.com/omacom/omarchy/archive/<_commit>.tar.gz`).
+- `OMARCHY_SRC=/path/to/checkout` builds from a local source checkout.
+- Bump `pkgrel` for packaging-only changes.
+
+## Build and verify
+
+```sh
+cd pkgbuilds/whelk-shell
+makepkg --nodeps -f          # skips dependencies that are not installed
+makepkg --printsrcinfo > .SRCINFO
+```
+
+For the theme packages, same two commands in each package directory.
+
+Verify the built package with `bsdtar -tf <pkg.tar.zst>`:
+
+- 0 entries under `etc/`.
+- no `share/libalpm`, `polkit-1`, `usr/lib/systemd`, `migrations/`,
+  `omarchy/install/` paths.
+- `usr/bin/whelk-session`, `usr/share/omarchy/shell/shell.qml`, the
+  patched `default/hypr/autostart.lua`, the icon font and the uwsm env file
+  are present.
+
+Quick functional check of the command layer from an extracted package:
+
+```sh
+OMARCHY_PATH=$dir/usr/share/omarchy PATH=$dir/usr/bin:$PATH omarchy-plugin-catalog | jq length
+```
+
+## Package-time changes to upstream files
+
+- `default/hypr/autostart.lua` is replaced in `package()` so only
+  `hl.on("hyprland.start", ...)` -> `whelk-session` runs. Upstream's
+  version starts first-run provisioning and session wiring for a full OS.
+- `omarchy-update` is replaced with `sudo pacman -Syu`; the bar's update button
+  and the menu run it, and upstream's version needs a full Omarchy install.
+- `default/libalpm` and `default/polkit` are deleted from the payload.
+- `whelk-session` sets `OMARCHY_PATH=${OMARCHY_PATH:-/usr/share/omarchy}`
+  then `exec omarchy-launch-shell "$@"`.
+- Additive `/usr/share` installs: `default/fonts/omarchy/omarchy.ttf` ->
+  `/usr/share/fonts/omarchy/omarchy.ttf`,
+  `default/xdg-terminal-exec/hyprland-xdg-terminals.list` ->
+  `/usr/share/xdg-terminal-exec/`, `default/uwsm/env.d/10-omarchy` ->
+  `/usr/share/uwsm/env.d/10-omarchy`.
+
+## Runtime dependencies
+
+Hard depends: hyprland, quickshell, qt6-imageformats (webp wallpapers), socat
+(`omarchy-shell` IPC fast path), inotify-tools (plugin hot reload), gum, jq,
+git, perl, pacman-contrib, ttf-jetbrains-mono-nerd, pipewire, wireplumber,
+gnome-keyring, xdg-desktop-portal-hyprland, uwsm (`uwsm-app` starts almost
+everything the menu and bar launch), xdg-terminal-exec.
+
+Optional plugins need: networkmanager, upower, power-profiles-daemon,
+bluez/bluez-utils, imagemagick, playerctl, brightnessctl, polkit,
+a terminal (ghostty/foot config templates in
+`config/`), and the `whelk-themes-*` packages for wallpapers/intros.
+
+## Session startup
+
+Start Hyprland via a session entry, never bare `Hyprland` (it shows a
+`started without start-hyprland` warning):
+
+- `hyprland.desktop` (`Exec=/usr/bin/start-hyprland`), or
+- `hyprland-uwsm.desktop` (`Exec=uwsm start -e -D Hyprland hyprland.desktop`)
+  — `/usr/share/uwsm/env.d/10-omarchy` supplies
+  `OMARCHY_PATH`, `TERMINAL`, `EDITOR`, etc.
+
+The shell itself is started by `whelk-session` from Hyprland config
+(`exec-once`) or the shipped `default/hypr/autostart.lua` via the Omarchy Lua
+config chain.
+
+## Git
+
+Atomic, succinct commits. Branch `master`. Origin is
+`github.com/whelk-desktop/whelk-pkgs` (private at first).

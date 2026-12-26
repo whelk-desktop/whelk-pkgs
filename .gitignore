@@ -1,0 +1,13 @@
+# machine-specific test notes
+/LOCAL_TESTING.md
+
+# built packages and makepkg scratch
+pkgbuilds/*/src/
+pkgbuilds/*/pkg/
+pkgbuilds/*/*.pkg.tar.zst
+pkgbuilds/*/*.pkg.tar.zst.sig
+pkgbuilds/*/*.log
+pkgbuilds/*/*.tar.gz
+pkgbuilds/*/*--*.webp
+pkgbuilds/*/*--*.jpg
+pkgbuilds/*/osaka-jade-colors-*.toml

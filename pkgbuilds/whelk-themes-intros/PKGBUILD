@@ -1,0 +1,27 @@
+# Maintainer: Robert Holak <rholak@users.noreply.github.com>
+# Theme assets for whelk, repackaged from omarchy-themes-intros (MIT).
+# Installs into /usr/share/omarchy/themes/<theme>/backgrounds like upstream.
+
+pkgname='whelk-themes-intros'
+pkgver=2026.12.25
+pkgrel=1
+pkgdesc='Background intro videos for the Omarchy themes'
+arch=('any')
+url='https://github.com/omacom/omarchy-themes-intros'
+license=('MIT')
+provides=('omarchy-themes-intros')
+conflicts=('omarchy-themes-intros')
+
+source=("${pkgname}-${pkgver}.tar.gz::${url}/archive/refs/tags/v${pkgver}.tar.gz")
+sha256sums=('3ef1a5d2a5e2e92b715cd7b9b93cef064135e4487c9d253ea0d9dd4e130f74fb')
+
+package() {
+  cd "${srcdir}/omarchy-themes-intros-${pkgver}"
+
+  local intro theme
+  for intro in */*.mp4; do
+    theme=${intro%%/*}
+    install -Dm644 "$intro" "$pkgdir/usr/share/omarchy/themes/$theme/backgrounds/intros/${intro#*/}"
+  done
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

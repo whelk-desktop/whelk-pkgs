@@ -1,0 +1,154 @@
+# Maintainer: Robert Holak <rholak@users.noreply.github.com>
+#
+# whelk-shell: the Omarchy shell and plugin system, repackaged for a
+# stock Arch Linux + Hyprland desktop.
+#
+# What this package does:
+#   - installs shell/, bin/, default/, themes/, icons/, config/, install/ and
+#     version under /usr/share/omarchy, with the omarchy-* commands in /usr/bin
+#   - installs default/fonts/omarchy/omarchy.ttf to /usr/share/fonts/omarchy
+#   - ships whelk-session, the Hyprland autostart entry point
+#
+# What this package deliberately does NOT do:
+#   - nothing is installed into /etc (no drop-ins, no overrides, no /etc/skel)
+#   - no libalpm hooks, no polkit actions, no systemd units
+#   - no migrations/ tree, so omarchy-migrate has nothing to run
+#   - no boot stack, no keyring, no omarchy-settings
+#   - no automatic rewriting of user config files; commands that write them
+#     (omarchy-refresh-config, omarchy-theme-set-<app>) run only when invoked
+#
+# Source: the pinned upstream release tag. Set OMARCHY_SRC=/path/to/checkout to
+# build from a local source tree instead.
+
+pkgname='whelk-shell'
+_tag='v4.6.3'
+_commit='470ba00c2fc246eaa5903863d9a81c48225687e1'
+pkgver="${_tag#v}"
+pkgrel=1
+pkgdesc='Omarchy shell and plugin system for a stock Arch Linux + Hyprland desktop'
+arch=('x86_64' 'aarch64')
+url='https://github.com/omacom/omarchy'
+license=('MIT' 'BSD-3-Clause') # BSD-3-Clause: ALSA profiles in default/alsa
+# Shares /usr/share/omarchy and /usr/bin/omarchy-* with the upstream packages.
+conflicts=('omarchy' 'omarchy-dev' 'omarchy-settings' 'omarchy-settings-dev')
+provides=('omarchy')
+options=('!debug')
+
+depends=(
+  'bash'
+  'hyprland'
+  'quickshell'
+  'qt6-imageformats' # webp wallpapers in theme backgrounds
+  'xdg-desktop-portal-hyprland'
+  'pipewire'
+  'wireplumber'
+  'gnome-keyring'
+  'gum'
+  'jq'
+  'git'
+  'perl' # shell/services/scan-plugins
+  'socat' # omarchy-shell IPC fast path
+  'inotify-tools' # plugin hot-reload watcher (inotifywait)
+  'pacman-contrib' # checkupdates for the update-availability plugin
+  'ttf-jetbrains-mono-nerd'
+  'uwsm' # uwsm-app starts almost everything the menu and bar launch
+  'xdg-terminal-exec' # terminal launcher used by the menu and keybindings
+)
+
+optdepends=(
+  'networkmanager: network plugin and Wi-Fi status'
+  'upower: battery plugin'
+  'power-profiles-daemon: power profiles'
+  'bluez: bluetooth plugin'
+  'bluez-utils: bluetoothctl for the bluetooth plugin'
+  'imagemagick: theme background generation'
+  'playerctl: media plugin'
+  'brightnessctl: display brightness controls'
+  'wl-clipboard: clipboard plugin'
+  'grim: screenshot commands'
+  'slurp: region selection for screenshot commands'
+  'swaybg: wallpaper support'
+  'polkit: privileged action dialogs'
+  'ghostty: themed terminal (config template in config/ghostty)'
+  'foot: lightweight Wayland terminal (config template in config/foot)'
+  'whelk-themes-backgrounds: theme wallpapers'
+  'whelk-themes-intros: theme intro videos'
+  'whelk-themes-loops: theme live background loops'
+)
+
+makedepends=('git')
+
+if [[ -n ${OMARCHY_SRC:-} ]]; then
+  source=('whelk-session' 'omarchy-update')
+  sha256sums=('4efab56eeb0c81a94ab03b06311eb07157319ace6fed40c46786f03eb174d013'
+              '1f975a397a7d37c330dd3e44e5f7e41169a08234726ab95e1b5a7d4186daf6c7')
+else
+  source=("omarchy-${_commit}.tar.gz::https://github.com/omacom/omarchy/archive/${_commit}.tar.gz"
+          'whelk-session'
+          'omarchy-update')
+  sha256sums=('7fc7a8e998b1434a94e47686062b3e0825629f36247dde99ca2235fa37ebfcb2'
+              '4efab56eeb0c81a94ab03b06311eb07157319ace6fed40c46786f03eb174d013'
+              '1f975a397a7d37c330dd3e44e5f7e41169a08234726ab95e1b5a7d4186daf6c7')
+fi
+
+prepare() {
+  if [[ -n ${OMARCHY_SRC:-} ]]; then
+    rm -rf "omarchy-${_commit}"
+    mkdir -p "omarchy-${_commit}"
+    cp -a "${OMARCHY_SRC}/." "omarchy-${_commit}/"
+  fi
+}
+
+package() {
+  cd "omarchy-${_commit}"
+
+  # Runtime binaries from bin/, mirrored into /usr/share/omarchy/bin like upstream.
+  install -d "$pkgdir/usr/bin" "$pkgdir/usr/share/omarchy/bin"
+  local bin base
+  for bin in bin/*; do
+    [[ -f $bin ]] || continue
+    base=${bin##*/}
+    install -Dm755 "$bin" "$pkgdir/usr/bin/$base"
+    ln -s "/usr/bin/$base" "$pkgdir/usr/share/omarchy/bin/$base"
+  done
+
+  install -d "$pkgdir/usr/share/omarchy"
+  cp -a shell themes icons config default install "$pkgdir/usr/share/omarchy/"
+  install -Dm644 version "$pkgdir/usr/share/omarchy/version"
+
+  # The Omarchy icon font the shell and theme tooling expect at this path
+  # (upstream omarchy-settings installs it there).
+  install -Dm644 default/fonts/omarchy/omarchy.ttf "$pkgdir/usr/share/fonts/omarchy/omarchy.ttf"
+
+  # Terminal preference list for xdg-terminal-exec (additive system data file,
+  # same path upstream omarchy-settings installs it to).
+  install -Dm644 default/xdg-terminal-exec/hyprland-xdg-terminals.list \
+    "$pkgdir/usr/share/xdg-terminal-exec/hyprland-xdg-terminals.list"
+
+  # Session env for the uwsm-managed Hyprland entry. Only read when uwsm is
+  # installed; exports OMARCHY_PATH and Omarchy's session defaults.
+  install -Dm644 default/uwsm/env.d/10-omarchy \
+    "$pkgdir/usr/share/uwsm/env.d/10-omarchy"
+
+  # Passive templates for system-wide hooks and polkit actions: upstream
+  # installs these into /usr/share/libalpm/hooks and /usr/share/polkit-1/actions.
+  # whelk does not ship either, so drop them from the tree.
+  rm -rf "$pkgdir/usr/share/omarchy/default/libalpm" \
+        "$pkgdir/usr/share/omarchy/default/polkit"
+
+  # Upstream's Hyprland autostart also runs first-run provisioning, session
+  # wiring, power-profile init and device hooks that assume a full Omarchy
+  # install. Replace it with just the shell launch.
+  cat >"$pkgdir/usr/share/omarchy/default/hypr/autostart.lua" <<'LUA'
+-- whelk: start the shell and nothing else. Upstream Omarchy's version
+-- also runs first-run provisioning and session/systemd wiring for a full OS.
+hl.on("hyprland.start", function()
+  hl.exec_cmd("whelk-session")
+end)
+LUA
+
+  install -Dm755 "$srcdir/whelk-session" "$pkgdir/usr/bin/whelk-session"
+  # The bar and menu run omarchy-update; upstream's needs a full Omarchy install.
+  install -Dm755 "$srcdir/omarchy-update" "$pkgdir/usr/bin/omarchy-update"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
