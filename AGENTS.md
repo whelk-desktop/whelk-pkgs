@@ -22,16 +22,19 @@ Packages:
 - `whelk-backgrounds` — at least two wallpapers per theme, each with a known
   source (`CREDITS.md`). `draw.py` draws most of them from the theme's
   `colors.toml`; `themes.txt` sets the shell scene and pattern for each theme.
-- `whelk-themes-backgrounds`, `-intros`, `-loops` — theme media from the
-  matching upstream repos (`omacom/omarchy-themes-*`), installed into
-  `/usr/share/omarchy/themes/<theme>/backgrounds/`.
+- `whelk` — empty; depends on the other two and the Arch tools the shell uses.
 
 ## Hard constraints
 
 - Keep `/usr/share/omarchy` and `/usr/bin/omarchy-*` as the install layout.
   Do not rename upstream paths or `omarchy-*` commands.
-- Nothing goes into `/etc`. No drop-ins (`/etc/*.d/*.conf`), no overrides of
-  files other packages own, no `/etc/skel` seeding.
+- Do not change or replace anything another desktop or the system relies on. A
+  user must be able to switch shells and find everything as they left it. Adding
+  a file that only Whelk uses is fine, even in `/etc`.
+- Prefer standard Arch tools to Omarchy's own apps. `omarchy-update` is just
+  `sudo pacman -Syu`.
+- Block commands that take over the system in `blocked.txt`; check new upstream
+  commands for this on every version bump.
 - No `migrations/`, no libalpm hooks, no polkit actions, no systemd units, no
   boot stack, no keyring, no `omarchy-settings` equivalent.
 - Never rewrite user config files automatically. Commands that do
@@ -72,7 +75,7 @@ For the theme packages, same two commands in each package directory.
 
 Verify the built package with `bsdtar -tf <pkg.tar.zst>`:
 
-- 0 entries under `etc/`.
+- `etc/pam.d/omarchy-lock-password` is the only entry under `etc/`.
 - no `share/libalpm`, `polkit-1`, `usr/lib/systemd`, `migrations/`,
   `omarchy/install/` paths.
 - `usr/bin/whelk-session`, `usr/share/omarchy/shell/shell.qml`, the
@@ -90,8 +93,9 @@ OMARCHY_PATH=$dir/usr/share/omarchy PATH=$dir/usr/bin:$PATH omarchy-plugin-catal
 - `default/hypr/autostart.lua` is replaced in `package()` so only
   `hl.on("hyprland.start", ...)` -> `whelk-session` runs. Upstream's
   version starts first-run provisioning and session wiring for a full OS.
-- `omarchy-update` is replaced with `sudo pacman -Syu`; the bar's update button
-  and the menu run it, and upstream's version needs a full Omarchy install.
+- `adapt.py` hides menu entries, turns the screensaver and preinstalled-app keys
+  off, and points the rest at standard tools. The `omarchy-*` files beside it
+  replace upstream commands.
 - `brand.py` puts `whelk.svg` in place of Omarchy's logo (U+E900 in `omarchy.ttf`
   and `default/splash/ui/Logo.qml`). It stops the build if `Logo.qml` changes.
   `logo.txt` and `icon.txt` are the same mark in braille; redraw them if it changes.
@@ -119,7 +123,7 @@ everything the menu and bar launch), xdg-terminal-exec.
 Optional plugins need: networkmanager, upower, power-profiles-daemon,
 bluez/bluez-utils, playerctl, brightnessctl, polkit,
 a terminal (ghostty/foot config templates in
-`config/`), and the `whelk-themes-*` packages for wallpapers/intros.
+`config/`), and `whelk-backgrounds` for wallpapers.
 
 ## Session startup
 

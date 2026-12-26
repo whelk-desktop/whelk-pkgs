@@ -14,4 +14,10 @@ if [[ ! -s $HOME/.local/state/omarchy/current/theme.name ]]; then
   OMARCHY_THEME_HEADLESS=1 omarchy-theme-set tokyo-night || true
 fi
 
+# The shell draws with the system's monospace font, which can be anything. Prefer
+# the one it is designed for, in the shell alone, unless the user has set fonts.
+if [[ -z ${FONTCONFIG_FILE:-} && ! -e ${XDG_CONFIG_HOME:-$HOME/.config}/fontconfig ]]; then
+  export FONTCONFIG_FILE="$OMARCHY_PATH/default/fonts/whelk-fonts.conf"
+fi
+
 exec omarchy-launch-shell "$@"

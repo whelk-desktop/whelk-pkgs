@@ -10,52 +10,36 @@ The source is upstream `omacom/omarchy` (MIT), pinned to its release tags
 
 ## Packages
 
-- `whelk-shell` — the Quickshell desktop (`shell/`, including its plugin
-  registry and first-party plugins), the `omarchy-*` command suite, themes,
-  icons, default assets, app-config templates, and `whelk-session`.
+- `whelk` — everything: an empty package that pulls in the two below and the
+  standard Arch tools that the shell's menus, panels and keys use.
+- `whelk-shell` — the Quickshell desktop with its plugins, the `whelk` and
+  `omarchy-*` commands, themes, icons and `whelk-session`.
 - `whelk-backgrounds` — at least two wallpapers for every theme: a whelk and a
   pattern drawn in the theme's own colors, or classic public-domain and NASA
   images. Sources are in its `CREDITS.md`.
-- Optional packages (planned) — selected `omarchy-*` packages from
-  `omacom/omarchy-pkgs` that are standalone and MIT, e.g. `omarchy-nvim`,
-  `omarchy-zsh`, `omarchy-fish`, `omarchy-themes-backgrounds`,
-  `omarchy-themes-intros`, `omarchy-themes-loops`.
 
-## Design rules
+## The rule
 
-What `whelk-shell` deliberately does not do:
+Whelk adds its own files and never changes what another desktop or the system
+relies on. You can switch to another shell, or remove Whelk, and find things as
+you left them.
 
-- No files in `/etc` — no drop-ins, no overrides, no `/etc/skel`, nothing in
-  `/etc/*.d/`. `OMARCHY_PATH` is set by `whelk-session` (and defaults to
-  `/usr/share/omarchy` throughout the upstream scripts).
-- No libalpm hooks (in particular upstream's update guard that blocks plain
-  `pacman -Syu`, the Hyprland reload guards, boot splash/initcpio hooks,
-  setuid/blocked-app hooks).
-- No polkit actions.
-- No systemd units.
-- No `migrations/` tree, so `omarchy-migrate` has nothing to run and nothing
-  rewrites user config files.
-- No boot stack, keyring or `omarchy-settings`. Upstream's `install/` helper
-  tree is shipped under `/usr/share/omarchy/install` because runtime commands
-  source helpers from it (`omarchy-theme-set-browser` needs
-  `install/helpers/browser-policy.sh`); nothing runs it at install time and it
-  only does anything when an `omarchy-*` command invokes it.
-- No automatic overwriting of user config files. Commands that write configs
-  (`omarchy-refresh-config`, `omarchy-theme-set-<app>`, `omarchy-install-*`)
-  only run when invoked explicitly, and `omarchy-refresh-config` backs up
-  before copying.
+- Its one file in `/etc` is `pam.d/omarchy-lock-password`, used only by its own
+  lock screen.
+- No libalpm hooks, polkit actions, systemd units, migrations, boot setup or
+  package repositories.
+- Commands that take over the system on a full Omarchy install (boot, snapshots,
+  pacman repositories, factory reset, first-time setup) are replaced with a
+  message. `blocked.txt` lists them.
+- Others use standard Arch tools instead: updating is `sudo pacman -Syu`,
+  firmware is `fwupdmgr`, DNS is a `systemd-resolved` add-on file, screenshots
+  are `grim`, `slurp` and `satty`, and files open in your default file manager.
+- Commands that write user configs run only when you ask, and `whelk refresh
+  config` backs up the old file first.
 
-Two upstream files are replaced at package time, because upstream's versions
-assume a full Omarchy install:
-
-- `default/hypr/autostart.lua` only launches the shell. Upstream's version also
-  runs first-run provisioning and session wiring.
-- `omarchy-update`, which the bar's update button and the menu run, is a plain
-  `sudo pacman -Syu`. Upstream's version also manages Omarchy's signing key,
-  snapshots, migrations and boot files.
-
-Omarchy's logo is replaced with the Whelk mark (`whelk.svg`) by `brand.py`: the
-menu symbol in the icon font, the startup cover, the terminal art and `icon.png`.
+`brand.py` puts the Whelk mark (`whelk.svg`) in place of Omarchy's logo, and
+`adapt.py` makes the other changes to upstream files at build time. Both stop the
+build if upstream changes what they edit.
 
 The Osaka Jade theme is added from its own repository (MIT, by Justin Lowry),
 without its wallpapers.
@@ -140,10 +124,6 @@ Plugin state and bar layout live in `~/.config/omarchy/shell.json`.
 
 - Without `whelk-backgrounds`, each theme gets a plain background drawn from its
   colors. Intro and loop videos also need the `owe` player from the AUR.
-- Commands that assume the full Omarchy OS or its pacman repo
-  (`omarchy-update-*`, `omarchy-apply-*`, `omarchy-provision-*`,
-  `omarchy-upgrade-to-quattro`, snapshot/boot/hardware setup) are present as
-  upstream scripts but are not wired into anything by this package.
 - The word "Omarchy" still appears in menu text and in every `omarchy-*`
   command; only the logo is replaced.
 
