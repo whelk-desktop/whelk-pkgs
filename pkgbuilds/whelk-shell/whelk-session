@@ -8,4 +8,10 @@
 
 export OMARCHY_PATH="${OMARCHY_PATH:-/usr/share/omarchy}"
 
+# The first login has no theme, which leaves the desktop black. Headless mode
+# picks one without touching the configs of other apps.
+if [[ ! -s $HOME/.local/state/omarchy/current/theme.name ]]; then
+  OMARCHY_THEME_HEADLESS=1 omarchy-theme-set tokyo-night || true
+fi
+
 exec omarchy-launch-shell "$@"

@@ -11,3 +11,4 @@ pkgbuilds/*/*.tar.gz
 pkgbuilds/*/*--*.webp
 pkgbuilds/*/*--*.jpg
 pkgbuilds/*/osaka-jade-colors-*.toml
+pkgbuilds/*/osaka-jade--*

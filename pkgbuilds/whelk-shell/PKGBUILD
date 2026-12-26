@@ -7,7 +7,8 @@
 #   - installs shell/, bin/, default/, themes/, icons/, config/, install/ and
 #     version under /usr/share/omarchy, with the omarchy-* commands in /usr/bin
 #   - installs default/fonts/omarchy/omarchy.ttf to /usr/share/fonts/omarchy
-#   - ships whelk-session, the Hyprland autostart entry point
+#   - ships whelk, a front end to the omarchy command, and whelk-session, the
+#     Hyprland autostart entry point
 #
 # What this package deliberately does NOT do:
 #   - nothing is installed into /etc (no drop-ins, no overrides, no /etc/skel)
@@ -44,6 +45,7 @@ depends=(
   'wireplumber'
   'gnome-keyring'
   'gum'
+  'imagemagick' # draws a background for themes without one
   'jq'
   'git'
   'perl' # shell/services/scan-plugins
@@ -61,7 +63,6 @@ optdepends=(
   'power-profiles-daemon: power profiles'
   'bluez: bluetooth plugin'
   'bluez-utils: bluetoothctl for the bluetooth plugin'
-  'imagemagick: theme background generation'
   'playerctl: media plugin'
   'brightnessctl: display brightness controls'
   'wl-clipboard: clipboard plugin'
@@ -71,24 +72,45 @@ optdepends=(
   'polkit: privileged action dialogs'
   'ghostty: themed terminal (config template in config/ghostty)'
   'foot: lightweight Wayland terminal (config template in config/foot)'
-  'whelk-themes-backgrounds: theme wallpapers'
+  'whelk-backgrounds: wallpapers for every theme'
   'whelk-themes-intros: theme intro videos'
   'whelk-themes-loops: theme live background loops'
 )
 
-makedepends=('git')
+makedepends=('python-fonttools' 'librsvg')
 
-if [[ -n ${OMARCHY_SRC:-} ]]; then
-  source=('whelk-session' 'omarchy-update')
-  sha256sums=('4efab56eeb0c81a94ab03b06311eb07157319ace6fed40c46786f03eb174d013'
-              '1f975a397a7d37c330dd3e44e5f7e41169a08234726ab95e1b5a7d4186daf6c7')
-else
-  source=("omarchy-${_commit}.tar.gz::https://github.com/omacom/omarchy/archive/${_commit}.tar.gz"
-          'whelk-session'
-          'omarchy-update')
-  sha256sums=('7fc7a8e998b1434a94e47686062b3e0825629f36247dde99ca2235fa37ebfcb2'
-              '4efab56eeb0c81a94ab03b06311eb07157319ace6fed40c46786f03eb174d013'
-              '1f975a397a7d37c330dd3e44e5f7e41169a08234726ab95e1b5a7d4186daf6c7')
+_osaka='bc18781cdd0102f86cbc3e82c6bd6d420c8025b9' # Osaka Jade moved out of Omarchy to its own repo
+_osakaurl="https://raw.githubusercontent.com/omacom/omarchy-osaka-jade-theme/${_osaka}"
+
+source=('whelk'
+        'whelk-session'
+        'omarchy-update'
+        'brand.py'
+        'whelk.svg'
+        'logo.txt'
+        'icon.txt'
+        "osaka-jade--colors.toml::${_osakaurl}/colors.toml"
+        "osaka-jade--icons.theme::${_osakaurl}/icons.theme"
+        "osaka-jade--neovim.lua::${_osakaurl}/neovim.lua"
+        "osaka-jade--vscode.json::${_osakaurl}/vscode.json"
+        "osaka-jade--preview.png::${_osakaurl}/preview.png"
+        "osaka-jade--LICENSE::${_osakaurl}/LICENSE")
+sha256sums=('209eb7a34fa315a53041ad48391b60fe0513b971bfebe566424aa6b19f3c964b'
+            '20d20d0a9c665ba02b0b602c3af933c8c7e46da2e9bf9cb5071c181b5d289763'
+            '1f975a397a7d37c330dd3e44e5f7e41169a08234726ab95e1b5a7d4186daf6c7'
+            '2cd335a597123adb6070824a46ef9665b4f8b272546cd10c2d4f7a95668fd6f4'
+            'f280ad27c797869e8a4a91b9dfdaf00fd556b9ef8fcacee69b202e46094bf340'
+            'b6674051251193b2a7b63093494ecefee21ca97b87c16f6d8f51d3a329dd4cf8'
+            '8198acddfd84ab36bb9e4f21c6f39e99afa084816dcf3300d85dff5e498fe485'
+            '4e6b6f1c49e38dfad7a248a9a0e456f4bfb84752837bc0dcd79c7e88ae2aaa7c'
+            'b14b7a19287d12877cb46cc70a715fd25aae7ba475d3d1120392e7adadd23649'
+            '5bf7b6559105ee92603dd3db7d48bbf9e442f61667fefbe247d7924564f56bed'
+            'c919b6d27e278fedebaf2028e9a199b191734dc8ceb650bec02519bffe086309'
+            '8b187aaaf67343c4f74e018c64cc4a4493f669be1b12df4305bcac8f3c0e74a7'
+            'd44b3298fec90f813ae88bf7ea92b0985f691bb21c1ab7ca6c6c8f2863658a04')
+if [[ -z ${OMARCHY_SRC:-} ]]; then
+  source+=("omarchy-${_commit}.tar.gz::https://github.com/omacom/omarchy/archive/${_commit}.tar.gz")
+  sha256sums+=('7fc7a8e998b1434a94e47686062b3e0825629f36247dde99ca2235fa37ebfcb2')
 fi
 
 prepare() {
@@ -97,6 +119,18 @@ prepare() {
     mkdir -p "omarchy-${_commit}"
     cp -a "${OMARCHY_SRC}/." "omarchy-${_commit}/"
   fi
+
+  # Whelk's own mark instead of Omarchy's logo, which is their trademark.
+  python -I brand.py whelk.svg "omarchy-${_commit}"
+  cp logo.txt icon.txt "omarchy-${_commit}/"
+  sed 's/currentColor/#8fb8c9/' whelk.svg | rsvg-convert -w 300 -h 300 -o "omarchy-${_commit}/icon.png"
+  rm -f "omarchy-${_commit}/default/plymouth/logo.png"
+
+  local file theme="omarchy-${_commit}/themes/osaka-jade"
+  mkdir -p "$theme"
+  for file in colors.toml icons.theme neovim.lua vscode.json preview.png; do
+    cp "osaka-jade--$file" "$theme/$file"
+  done
 }
 
 package() {
@@ -114,7 +148,7 @@ package() {
 
   install -d "$pkgdir/usr/share/omarchy"
   cp -a shell themes icons config default install "$pkgdir/usr/share/omarchy/"
-  install -Dm644 version "$pkgdir/usr/share/omarchy/version"
+  install -Dm644 version logo.txt icon.txt icon.png -t "$pkgdir/usr/share/omarchy/"
 
   # The Omarchy icon font the shell and theme tooling expect at this path
   # (upstream omarchy-settings installs it there).
@@ -147,8 +181,11 @@ hl.on("hyprland.start", function()
 end)
 LUA
 
-  install -Dm755 "$srcdir/whelk-session" "$pkgdir/usr/bin/whelk-session"
+  install -Dm755 "$srcdir/whelk" "$srcdir/whelk-session" -t "$pkgdir/usr/bin/"
+  sed -i 's/^complete -o default -F _omarchy_complete omarchy$/& whelk/' "$pkgdir/usr/share/omarchy/default/bash/completions"
+  grep -q '_omarchy_complete omarchy whelk$' "$pkgdir/usr/share/omarchy/default/bash/completions"
   # The bar and menu run omarchy-update; upstream's needs a full Omarchy install.
   install -Dm755 "$srcdir/omarchy-update" "$pkgdir/usr/bin/omarchy-update"
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 "$srcdir/osaka-jade--LICENSE" "$pkgdir/usr/share/licenses/$pkgname/osaka-jade-LICENSE"
 }

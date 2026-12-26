@@ -54,6 +54,12 @@ assume a full Omarchy install:
   `sudo pacman -Syu`. Upstream's version also manages Omarchy's signing key,
   snapshots, migrations and boot files.
 
+Omarchy's logo is replaced with the Whelk mark (`whelk.svg`) by `brand.py`: the
+menu symbol in the icon font, the startup cover, the terminal art and `icon.png`.
+
+The Osaka Jade theme is added from its own repository (MIT, by Justin Lowry),
+without its wallpapers.
+
 ## Versioning
 
 `whelk-shell` tracks upstream Omarchy releases, matching the version of
@@ -81,8 +87,7 @@ Start Hyprland through a Hyprland wayland-session entry, not the bare
 without start-hyprland" warning. Both entries the Arch `hyprland` package
 installs work:
 
-- "Hyprland" (`hyprland.desktop`, Exec `/usr/bin/start-hyprland`) — no extra
-  packages.
+- "Hyprland" (`hyprland.desktop`, Exec `/usr/bin/start-hyprland`).
 - "Hyprland (uwsm-managed)" (`hyprland-uwsm.desktop`, Exec
   `uwsm start -e -D Hyprland hyprland.desktop`). whelk-shell ships `/usr/share/uwsm/env.d/10-omarchy`, so the uwsm
   session gets `OMARCHY_PATH`, `TERMINAL`, `EDITOR` and the other Omarchy
@@ -97,13 +102,23 @@ exec-once = whelk-session
 or, with the Omarchy Lua config chain, the shipped
 `default/hypr/autostart.lua` calls `whelk-session` on `hyprland.start`.
 
-To try the upstream default configs (all optional; `omarchy-refresh-config`
-backs up existing files first):
+The first start sets the Tokyo Night theme. Pick another with `whelk theme set`.
+
+For Omarchy's key bindings and window rules, install its default Hyprland config
+instead. Existing files are backed up first, and it starts the shell for you:
 
 ```sh
-omarchy-refresh-config hypr/hyprland.lua   # + hypr/{monitors,input,bindings,looknfeel,autostart}.lua
-omarchy-refresh-config omarchy/shell.json
+for f in hyprland monitors input bindings looknfeel autostart; do
+  whelk refresh config hypr/$f.lua
+done
+whelk refresh config foot/foot.ini   # or your terminal, to theme it
 ```
+
+## Commands
+
+`whelk` runs the matching `omarchy` command: `whelk theme set nord`, `whelk
+plugin list`, `whelk update`. Run `whelk` alone for help. The `omarchy-*` commands
+keep their names because Omarchy's shell, plugins and themes call them.
 
 ## Plugin system
 
@@ -112,10 +127,10 @@ first-party plugins ship in `/usr/share/omarchy/shell/plugins/`. Useful
 commands:
 
 ```sh
-omarchy plugin list
-omarchy plugin validate ./my-plugin
-omarchy plugin add https://github.com/you/my-plugin.git
-omarchy plugin enable my.plugin.id
+whelk plugin list
+whelk plugin validate ./my-plugin
+whelk plugin add https://github.com/you/my-plugin.git
+whelk plugin enable my.plugin.id
 omarchy-shell shell rescanPlugins
 ```
 
@@ -123,17 +138,14 @@ Plugin state and bar layout live in `~/.config/omarchy/shell.json`.
 
 ## Known gaps
 
-- `omarchy-theme-set`/counters that depend on theme backgrounds or intros need
-  the asset packages (`omarchy-themes-backgrounds`, `omarchy-themes-intros`,
-  `omarchy-themes-loops`); without them theme switching works but backgrounds
-  are empty.
+- Without `whelk-backgrounds`, each theme gets a plain background drawn from its
+  colors. Intro and loop videos also need the `owe` player from the AUR.
 - Commands that assume the full Omarchy OS or its pacman repo
   (`omarchy-update-*`, `omarchy-apply-*`, `omarchy-provision-*`,
   `omarchy-upgrade-to-quattro`, snapshot/boot/hardware setup) are present as
   upstream scripts but are not wired into anything by this package.
-- Omarchy's logo appears where the upstream shell draws it (icon font, startup
-  cover, generated backgrounds). `logo.txt`, `icon.txt` and `icon.png` are not
-  packaged, so the terminal banner and "Restore Default" branding entries fail.
+- The word "Omarchy" still appears in menu text and in every `omarchy-*`
+  command; only the logo is replaced.
 
 ## Trademarks
 

@@ -46,7 +46,7 @@ Packages:
   rules for repackagers (checked 2026-12-26).
   - Do not present whelk as official, or use Omarchy logos as its own
     branding. Use the name only to say what the software is.
-  - Do not add more Omarchy logo files without permission from the foundation.
+  - Do not add Omarchy logo files without permission from the foundation.
 
 ## Versioning
 
@@ -92,7 +92,14 @@ OMARCHY_PATH=$dir/usr/share/omarchy PATH=$dir/usr/bin:$PATH omarchy-plugin-catal
   version starts first-run provisioning and session wiring for a full OS.
 - `omarchy-update` is replaced with `sudo pacman -Syu`; the bar's update button
   and the menu run it, and upstream's version needs a full Omarchy install.
+- `brand.py` puts `whelk.svg` in place of Omarchy's logo (U+E900 in `omarchy.ttf`
+  and `default/splash/ui/Logo.qml`). It stops the build if `Logo.qml` changes.
+  `logo.txt` and `icon.txt` are the same mark in braille; redraw them if it changes.
+- `themes/osaka-jade` is added from `omacom/omarchy-osaka-jade-theme`, pinned by
+  `_osaka` here and in `whelk-backgrounds`.
 - `default/libalpm` and `default/polkit` are deleted from the payload.
+- `whelk` passes its arguments to `omarchy`; only help output is reworded. Do not
+  rename `omarchy-*` commands: the shell, plugins and themes call them.
 - `whelk-session` sets `OMARCHY_PATH=${OMARCHY_PATH:-/usr/share/omarchy}`
   then `exec omarchy-launch-shell "$@"`.
 - Additive `/usr/share` installs: `default/fonts/omarchy/omarchy.ttf` ->
@@ -105,12 +112,12 @@ OMARCHY_PATH=$dir/usr/share/omarchy PATH=$dir/usr/bin:$PATH omarchy-plugin-catal
 
 Hard depends: hyprland, quickshell, qt6-imageformats (webp wallpapers), socat
 (`omarchy-shell` IPC fast path), inotify-tools (plugin hot reload), gum, jq,
-git, perl, pacman-contrib, ttf-jetbrains-mono-nerd, pipewire, wireplumber,
+git, perl, pacman-contrib, ttf-jetbrains-mono-nerd, imagemagick, pipewire, wireplumber,
 gnome-keyring, xdg-desktop-portal-hyprland, uwsm (`uwsm-app` starts almost
 everything the menu and bar launch), xdg-terminal-exec.
 
 Optional plugins need: networkmanager, upower, power-profiles-daemon,
-bluez/bluez-utils, imagemagick, playerctl, brightnessctl, polkit,
+bluez/bluez-utils, playerctl, brightnessctl, polkit,
 a terminal (ghostty/foot config templates in
 `config/`), and the `whelk-themes-*` packages for wallpapers/intros.
 
