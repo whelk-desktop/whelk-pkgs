@@ -41,7 +41,7 @@ sha256sums=('7fc7a8e998b1434a94e47686062b3e0825629f36247dde99ca2235fa37ebfcb2'
             '12b1de22fec0798bae995ec59664624077f83a963b6d04c2fbe43d3667c43d25'
             'cd66f8a6d734690a0c71d02912fda3e5feca2efb339364dbae682253ef319e82'
             'b947d54977a4f67d05f8a0c99504a32d92dd2863a5122f71432010f3dc529635'
-            '36094e49f4105fcb53e71ed3d717a6e1c4116e07bd48b9238da68ca284d22c7c'
+            'f2fc3c270583756e7fa8d29a408be9c43b3ba428ae5d2b5427ebfe842f96063d'
             'a112b6bc3a55f9f10b64674ddefff7d63050c7071cb92d75b881f58b41ea96ed')
 
 build() {
@@ -52,8 +52,10 @@ build() {
     colors="omarchy-${_omarchy}/themes/$theme/colors.toml"
     [[ $theme == osaka-jade ]] && colors="osaka-jade-colors-${_osaka::8}.toml"
     for n in 1 2; do
-      design="scene:$scene" svg="art/$theme--1-whelk.svg"
-      ((n == 1)) || design=$pattern svg="art/$theme--2-$pattern.svg"
+      # The shell caches a wallpaper by its path in the current theme, so names
+      # must differ between themes or switching keeps the old picture.
+      design="scene:$scene" svg="art/$theme--1-$theme-whelk.svg"
+      ((n == 1)) || design=$pattern svg="art/$theme--2-$theme-$pattern.svg"
       python -I draw.py "$design" "$colors" "$svg"
       rsvg-convert -o "${svg%.svg}.png" "$svg"
       # Fine grain hides the 8-bit steps in gradients.
@@ -72,6 +74,7 @@ check() {
     count=$(printf '%s\n' "${files[@]##*/}" | grep -c "^$theme--")
     ((count >= 2)) || { echo "$theme has $count wallpapers" >&2; return 1; }
   done
+  [[ -z $(printf '%s\n' "${files[@]##*--}" | sort | uniq -d) ]]
 }
 
 package() {

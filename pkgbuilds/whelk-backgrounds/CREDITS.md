@@ -2,8 +2,8 @@
 
 ## Drawn for Whelk
 
-`1-whelk.webp` and the second wallpaper of 22 themes are drawn by `draw.py` from
-each theme's own colors. No outside artwork is used. MIT, see `LICENSE`.
+The two wallpapers named after their theme, such as `1-nord-whelk.webp`, are drawn
+by `draw.py` from each theme's own colors. No outside artwork is used. MIT, see `LICENSE`.
 
 ## Classic images
 
