@@ -1,12 +1,29 @@
-# whelk-pkgs
+<img src="docs/whelk.svg" alt="" width="96">
 
-Packaging for **whelk**: the Omarchy shell and plugin system on a stock
-Arch Linux + Hyprland desktop, without the Omarchy operating system.
+# Whelk
 
-The source is upstream `omacom/omarchy` (MIT), pinned to its release tags
-(currently `v4.6.3`, commit `470ba00c`). The shell stack is installed at
-`/usr/share/omarchy`, the same layout upstream uses, so the QML and
-`omarchy-*` commands run unmodified.
+The [Omarchy](https://omarchy.org) shell and plugins on a stock Arch Linux and
+Hyprland desktop, without the Omarchy operating system. Whelk is an independent
+project; see [Trademarks](#trademarks).
+
+![The Whelk desktop with its menu open](docs/desktop.webp)
+
+![Four themes, each with its own whelk wallpaper](docs/themes.webp)
+
+## Install
+
+Whelk is in the [CodeFriendly package repository](https://repo.codefriendly.com/),
+which explains how to add it and check its signing key. Then:
+
+```sh
+sudo pacman -Syu whelk foot nautilus
+```
+
+`foot` and `nautilus` are the terminal and file manager; use others if you
+prefer. For a smaller install, choose `whelk-shell` and `whelk-backgrounds`.
+Whelk cannot be installed beside Omarchy's own packages.
+
+Then see [Use](#use) to start it.
 
 ## Packages
 
@@ -50,6 +67,12 @@ build if upstream changes what they edit.
 The Osaka Jade theme is added from its own repository (MIT, by Justin Lowry),
 without its wallpapers.
 
+## How it is built
+
+The source is upstream `omacom/omarchy` (MIT), pinned to a release tag. It is
+installed at `/usr/share/omarchy`, the same layout upstream uses, so plugins and
+`omarchy-*` commands work.
+
 ## Versioning
 
 `whelk-shell` tracks upstream Omarchy releases, matching the version of
@@ -58,6 +81,8 @@ and the source `sha256sums` move together to the new tag. Rebuild and bump
 `pkgrel` for packaging-only changes.
 
 ## Build
+
+Build `whelk-shell` and `whelk-backgrounds` before `whelk`:
 
 ```sh
 cd pkgbuilds/whelk-shell
