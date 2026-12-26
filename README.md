@@ -6,6 +6,9 @@ The [Omarchy](https://omarchy.org) shell and plugins on a stock Arch Linux and
 Hyprland desktop, without the Omarchy operating system. Whelk is an independent
 project; see [Trademarks](#trademarks).
 
+This is an early release, tested in a virtual machine. Reports from real hardware
+are welcome, especially about sound, Bluetooth, brightness and screen recording.
+
 ![The Whelk desktop with its menu open](docs/desktop.webp)
 
 ![Four themes, each with its own whelk wallpaper](docs/themes.webp)
