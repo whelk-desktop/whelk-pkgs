@@ -33,6 +33,9 @@ Packages:
   a file that only Whelk uses is fine, even in `/etc`.
 - `keep-settings` saves the shared GTK settings at login and restores them when
   Hyprland exits. If a new upstream theme command writes a shared setting, add it.
+- Test the rule, not just Whelk: run another desktop with Whelk not installed,
+  installed but unused, and after using it. Its environment, default apps, dconf
+  and home directory must be the same each time.
 - Prefer standard Arch tools to Omarchy's own apps. `omarchy-update` is just
   `sudo pacman -Syu`.
 - Block commands that take over the system in `blocked.txt`; check new upstream
@@ -101,6 +104,9 @@ OMARCHY_PATH=$dir/usr/share/omarchy PATH=$dir/usr/bin:$PATH omarchy-plugin-catal
 - `brand.py` puts `whelk.svg` in place of Omarchy's logo (U+E900 in `omarchy.ttf`
   and `default/splash/ui/Logo.qml`). It stops the build if `Logo.qml` changes.
   `logo.txt` and `icon.txt` are the same mark in braille; redraw them if it changes.
+- `adapt.py` ends by changing "Omarchy" to "Whelk" in text people read, never in
+  code. Scripts that find something by its text must be changed with it; check
+  the diff of `bin/` after a version bump.
 - `themes/osaka-jade` is added from `omacom/omarchy-osaka-jade-theme`, pinned by
   `_osaka` here and in `whelk-backgrounds`.
 - `default/libalpm` and `default/polkit` are deleted from the payload.
@@ -109,10 +115,10 @@ OMARCHY_PATH=$dir/usr/share/omarchy PATH=$dir/usr/bin:$PATH omarchy-plugin-catal
 - `whelk-session` sets `OMARCHY_PATH=${OMARCHY_PATH:-/usr/share/omarchy}`
   then `exec omarchy-launch-shell "$@"`.
 - Additive `/usr/share` installs: `default/fonts/omarchy/omarchy.ttf` ->
-  `/usr/share/fonts/omarchy/omarchy.ttf`,
-  `default/xdg-terminal-exec/hyprland-xdg-terminals.list` ->
-  `/usr/share/xdg-terminal-exec/`, `default/uwsm/env.d/10-omarchy` ->
-  `/usr/share/uwsm/env.d/10-omarchy`.
+  `/usr/share/fonts/omarchy/omarchy.ttf`.
+- Upstream's `uwsm/env.d` file and `xdg-terminal-exec` list are not installed: every
+  desktop reads those. `env` sets the same things for Whelk's session only, and
+  `package()` fails if a file lands outside Whelk's own paths.
 
 ## Runtime dependencies
 
@@ -133,9 +139,8 @@ Start Hyprland via a session entry, never bare `Hyprland` (it shows a
 `started without start-hyprland` warning):
 
 - `hyprland.desktop` (`Exec=/usr/bin/start-hyprland`), or
-- `hyprland-uwsm.desktop` (`Exec=uwsm start -e -D Hyprland hyprland.desktop`)
-  — `/usr/share/uwsm/env.d/10-omarchy` supplies
-  `OMARCHY_PATH`, `TERMINAL`, `EDITOR`, etc.
+- `hyprland-uwsm.desktop` (`Exec=uwsm start -e -D Hyprland hyprland.desktop`).
+  `whelk-session` sets up the environment through `uwsm finalize`
 
 The shell itself is started by `whelk-session` from Hyprland config
 (`exec-once`) or the shipped `default/hypr/autostart.lua` via the Omarchy Lua

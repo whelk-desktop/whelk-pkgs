@@ -107,9 +107,8 @@ installs work:
 
 - "Hyprland" (`hyprland.desktop`, Exec `/usr/bin/start-hyprland`).
 - "Hyprland (uwsm-managed)" (`hyprland-uwsm.desktop`, Exec
-  `uwsm start -e -D Hyprland hyprland.desktop`). whelk-shell ships `/usr/share/uwsm/env.d/10-omarchy`, so the uwsm
-  session gets `OMARCHY_PATH`, `TERMINAL`, `EDITOR` and the other Omarchy
-  session defaults.
+  `uwsm start -e -D Hyprland hyprland.desktop`), the better choice: `uwsm` cleans up
+  after the session when you log out.
 
 Then add to your Hyprland config (hyprlang):
 
@@ -158,8 +157,8 @@ Plugin state and bar layout live in `~/.config/omarchy/shell.json`.
 
 - Without `whelk-backgrounds`, each theme gets a plain background drawn from its
   colors. Intro and loop videos also need the `owe` player from the AUR.
-- The word "Omarchy" still appears in menu text and in every `omarchy-*`
-  command; only the logo is replaced.
+- Commands, paths and settings keep their `omarchy` names, because plugins and
+  themes use them. Text on screen says Whelk, except where it means Omarchy.
 
 ## Trademarks
 
