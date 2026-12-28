@@ -70,12 +70,17 @@ else
 fi
 
 echo "Optional tools"
+# Any terminal and file manager will do, so ask what Whelk would open.
+terminal=$(xdg-terminal-exec --print-id 2>/dev/null)
+if [[ -n $terminal ]]; then good "terminal: ${terminal%.desktop}"; else note "no terminal found: install foot, alacritty, ghostty or kitty"; fi
+files=$(xdg-mime query default inode/directory 2>/dev/null)
+if [[ -n $files ]]; then good "file manager: ${files%.desktop}"; else note "no file manager found: install nautilus or any other"; fi
 missing=$(LC_ALL=C pacman -Qi whelk-shell 2>/dev/null |
-  sed -n '/^Optional Deps/,/^Required By/{/^Required By/d; /\[installed\]$/d; s/^Optional Deps *: //; s/^ *//; p}' | grep -vx None)
+  sed -n '/^Optional Deps/,/^Required By/{/^Required By/d; /\[installed\]$/d; s/^Optional Deps *: //; s/^ *//; /^foot:/d; /^nautilus:/d; p}' | grep -vx None)
 if [[ -n $missing ]]; then
   while IFS= read -r tool; do note "not installed: $tool"; done <<<"$missing"
 else
-  good "all installed"
+  good "all others installed"
 fi
 
 exit "$broken"
