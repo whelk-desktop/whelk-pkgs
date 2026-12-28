@@ -60,6 +60,12 @@ you left them.
 - Themes leave VS Code, Obsidian and browser settings alone. To color them too,
   run `omarchy-toggle theme-vscode`, `theme-obsidian` or `theme-browser`, then set
   the theme again.
+- The screen locks before the computer sleeps. Whelk's session starts what does this and
+  stops it at logout, so other desktops keep their own setup. If `hyprlock`, `swaylock`
+  or `gtklock` has already locked the screen, Whelk leaves it alone.
+- Choosing a default browser changes only that. The menu lists the browsers you have
+  installed; Omarchy's extensions and browser policies are not added.
+- `whelk debug` keeps its log on your computer. Upstream's can upload it to Omarchy.
 - Commands that write user configs run only when you ask, and `whelk refresh
   config` backs up the old file first.
 
@@ -134,7 +140,8 @@ whelk refresh config foot/foot.ini   # or your terminal, to theme it
 ## Commands
 
 `whelk` runs the matching `omarchy` command: `whelk theme set nord`, `whelk
-plugin list`, `whelk update`. Run `whelk` alone for help. The `omarchy-*` commands
+plugin list`, `whelk update`. Run `whelk` alone for help. If something does not work,
+`whelk doctor` checks the session, shell, lock screen and optional tools. The `omarchy-*` commands
 keep their names because Omarchy's shell, plugins and themes call them.
 
 ## Plugin system

@@ -74,9 +74,12 @@ Track upstream Omarchy releases, not the `quattro` tip:
 
 ```sh
 cd pkgbuilds/whelk-shell
-makepkg --nodeps -f          # skips dependencies that are not installed
+makepkg --nodeps -Cf         # skips dependencies that are not installed
 makepkg --printsrcinfo > .SRCINFO
 ```
+
+Edit `sha256sums` by hand. `updpkgsums` moves the source tarball's checksum out of its
+`if`, which breaks `OMARCHY_SRC` builds.
 
 For the theme packages, same two commands in each package directory.
 
@@ -111,6 +114,12 @@ OMARCHY_PATH=$dir/usr/share/omarchy PATH=$dir/usr/bin:$PATH omarchy-plugin-catal
   the diff of `bin/` after a version bump.
 - `themes/osaka-jade` is added from `omacom/omarchy-osaka-jade-theme`, pinned by
   `_osaka` here and in `whelk-backgrounds`.
+- `whelk-session` starts `lock-before-suspend` in a transient unit, in place of upstream's
+  `omarchy-sleep-lock.service`. `locked-elsewhere` keeps the shell from locking a session
+  that another locker holds, which crashes it. Calls to it inside `omarchy-shell` must not
+  wait: the suspend path allows them one second.
+- `omarchy-doctor` is Whelk's own (`whelk doctor`). Add a check only for something that
+  breaks without showing an error.
 - `default/libalpm` and `default/polkit` are deleted from the payload.
 - `whelk` passes its arguments to `omarchy`; only help output is reworded. Do not
   rename `omarchy-*` commands: the shell, plugins and themes call them.
