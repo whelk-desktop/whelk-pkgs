@@ -72,7 +72,16 @@ fi
 echo "Optional tools"
 # Any terminal and file manager will do, so ask what Whelk would open.
 terminal=$(xdg-terminal-exec --print-id 2>/dev/null)
-if [[ -n $terminal ]]; then good "terminal: ${terminal%.desktop}"; else note "no terminal found: install foot, alacritty, ghostty or kitty"; fi
+terminal=${terminal%%:*}
+if [[ -z $terminal ]]; then
+  note "no terminal found: install foot, alacritty, ghostty or kitty"
+elif cat "${XDG_CONFIG_HOME:-$HOME/.config}"/{,*-}xdg-terminals.list /etc/xdg/{,*-}xdg-terminals.list \
+  "$OMARCHY_PATH"/session-data/xdg-terminal-exec/*.list 2>/dev/null | cut -d: -f1 | grep -qxF "$terminal"; then
+  good "terminal: ${terminal%.desktop}"
+else
+  # In no list of preferred terminals, so it is only the first one found.
+  note "terminal: ${terminal%.desktop}, picked automatically. To choose: whelk default terminal <name>"
+fi
 files=$(xdg-mime query default inode/directory 2>/dev/null)
 if [[ -n $files ]]; then good "file manager: ${files%.desktop}"; else note "no file manager found: install nautilus or any other"; fi
 missing=$(LC_ALL=C pacman -Qi whelk-shell 2>/dev/null |
