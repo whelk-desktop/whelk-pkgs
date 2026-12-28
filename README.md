@@ -52,8 +52,8 @@ you left them.
   pacman repositories, factory reset, first-time setup) are replaced with a
   message. `blocked.txt` lists them.
 - Others use standard Arch tools instead: updating is `sudo pacman -Syu`,
-  firmware is `fwupdmgr`, DNS is a `systemd-resolved` add-on file, screenshots
-  are `grim`, `slurp` and `satty`, and files open in your default file manager.
+  firmware is `fwupdmgr`, DNS is a `systemd-resolved` add-on file, and
+  files open in your default file manager. Screenshots use Omarchy's `omasnap`.
 - Themes change GTK settings that GNOME and others share, so Whelk saves them
   when it starts and puts them back when you log out. Recolored app icons are
   visible only inside Whelk.

@@ -38,6 +38,8 @@ Packages:
   and home directory must be the same each time.
 - Prefer standard Arch tools to Omarchy's own apps. `omarchy-update` is just
   `sudo pacman -Syu`.
+  Exception: screenshots use `omasnap`, which needs nothing else from Omarchy. Its
+  recipe is in the CodeFriendly repository; publish it before a `whelk` that needs it.
 - Block commands that take over the system in `blocked.txt`; check new upstream
   commands for this on every version bump.
 - No `migrations/`, no libalpm hooks, no polkit actions, no systemd units, no
